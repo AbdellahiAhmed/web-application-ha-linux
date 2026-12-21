@@ -33,6 +33,7 @@ Elle affiche une image en plein écran avec son texte (stocké en base), l'heure
 | `schema.sql` | Création de la base, des tables `images` et `logs`, et des 5 images d'exemple. |
 | `style.css` | Mise en page plein écran, texte, heure, boutons, badge. |
 | `script.js` | Horloge, auto-rotation (5 s), boutons et flèches clavier, appel à `log_view.php`. |
+| `haproxy/haproxy.cfg` | Configuration complète du load balancer HAProxy. |
 | `images/` | Images de développement (`img1.jpg` à `img5.jpg`). En production, ce dossier est le point de montage NFS. |
 
 Comportements utiles :
@@ -105,16 +106,19 @@ Sur Rocky/AlmaLinux (SELinux actif), autoriser Apache à utiliser le NFS et MySQ
 sudo setsebool -P httpd_use_nfs on httpd_can_network_connect_db on
 ```
 
-### 4. HAProxy (extrait)
+### 4. VM Load balancer (HAProxy)
 
-```haproxy
-backend web_servers
-    balance roundrobin
-    option httpchk GET /health.php
-    http-check expect status 200
-    server web1 192.168.56.11:80 check inter 2s fall 3 rise 2
-    server web2 192.168.56.12:80 check inter 2s fall 3 rise 2
+La configuration complète est dans [`haproxy/haproxy.cfg`](haproxy/haproxy.cfg) : frontend sur le port 80, répartition `roundrobin` entre web1 et web2, health-check sur `/health.php` toutes les 2 s, en-tête `X-Served-By` et page de statistiques sur le port 8404.
+
+```bash
+sudo apt install -y haproxy
+sudo cp haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg   # adapter les IP et le mot de passe des stats
+sudo haproxy -c -f /etc/haproxy/haproxy.cfg            # doit afficher "Configuration file is valid"
+sudo systemctl enable --now haproxy
+sudo systemctl reload haproxy
 ```
+
+Page de statistiques : `http://<IP_HAPROXY>:8404/stats` (identifiants dans la section `frontend stats`).
 
 ## Vérification
 
@@ -123,7 +127,7 @@ backend web_servers
 curl -s http://192.168.56.11/health.php
 
 # Répartition de charge : le nom du serveur doit alterner
-for i in $(seq 1 6); do curl -s http://<IP_HAPROXY>/ | grep -o 'Servi par <strong>[^<]*'; done
+for i in $(seq 1 6); do curl -sI http://<IP_HAPROXY>/ | grep -i x-served-by; done
 
 # Test de bascule : arrêter Apache sur web1, le site doit rester servi par web2
 sudo systemctl stop apache2               # sur web1
