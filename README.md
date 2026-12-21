@@ -112,13 +112,18 @@ La configuration complète est dans [`haproxy/haproxy.cfg`](haproxy/haproxy.cfg)
 
 ```bash
 sudo apt install -y haproxy
-sudo cp haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg   # adapter les IP et le mot de passe des stats
+sudo cp haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg   # adapter les IP des serveurs et du réseau
+
+# Mot de passe de la page de stats, hors du dépôt Git (fichier lisible par root seulement)
+echo "HAPROXY_STATS_PASSWORD=$(openssl rand -base64 18)" | sudo tee -a /etc/default/haproxy > /dev/null
+sudo chmod 600 /etc/default/haproxy
+sudo grep HAPROXY_STATS_PASSWORD /etc/default/haproxy   # vérifier qu'il n'est pas vide : sinon la page accepte un mot de passe vide
 sudo haproxy -c -f /etc/haproxy/haproxy.cfg            # doit afficher "Configuration file is valid"
 sudo systemctl enable --now haproxy
 sudo systemctl reload haproxy
 ```
 
-Page de statistiques : `http://<IP_HAPROXY>:8404/stats` (identifiants dans la section `frontend stats`).
+Page de statistiques : `http://<IP_HAPROXY>:8404/stats`, utilisateur `admin`, mot de passe généré ci-dessus. Elle est en lecture seule et accessible uniquement depuis le réseau `192.168.56.0/24`.
 
 ## Vérification
 
