@@ -1,0 +1,9 @@
+<?php
+// Copier ce fichier en config.local.php (ignoré par Git) pour surcharger
+// les valeurs par défaut de config.php sans les commiter.
+return [
+    'DB_HOST' => '192.168.56.30',
+    'DB_NAME' => 'webapp_ha',
+    'DB_USER' => 'webapp',
+    'DB_PASS' => 'mot_de_passe_reel',
+];

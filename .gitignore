@@ -1,0 +1,14 @@
+# Surcharges locales de configuration (mots de passe réels)
+config.local.php
+.env
+
+# Journaux
+*.log
+logs/
+
+# Fichiers système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
