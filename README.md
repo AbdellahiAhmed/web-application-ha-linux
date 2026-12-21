@@ -117,13 +117,12 @@ sudo cp haproxy/haproxy.cfg /etc/haproxy/haproxy.cfg   # adapter les IP des serv
 # Mot de passe de la page de stats, hors du dépôt Git (fichier lisible par root seulement)
 echo "HAPROXY_STATS_PASSWORD=$(openssl rand -base64 18)" | sudo tee -a /etc/default/haproxy > /dev/null
 sudo chmod 600 /etc/default/haproxy
-sudo grep HAPROXY_STATS_PASSWORD /etc/default/haproxy   # vérifier qu'il n'est pas vide : sinon la page accepte un mot de passe vide
-sudo haproxy -c -f /etc/haproxy/haproxy.cfg            # doit afficher "Configuration file is valid"
-sudo systemctl enable --now haproxy
-sudo systemctl reload haproxy
+sudo sh -c 'set -a; . /etc/default/haproxy; haproxy -c -f /etc/haproxy/haproxy.cfg'   # doit afficher "Configuration file is valid"
+sudo systemctl enable haproxy
+sudo systemctl restart haproxy   # restart (pas reload) pour relire /etc/default/haproxy
 ```
 
-Page de statistiques : `http://<IP_HAPROXY>:8404/stats`, utilisateur `admin`, mot de passe généré ci-dessus. Elle est en lecture seule et accessible uniquement depuis le réseau `192.168.56.0/24`.
+Page de statistiques : `http://<IP_HAPROXY>:8404/stats`, utilisateur `admin`, mot de passe généré ci-dessus. Elle est en lecture seule et accessible uniquement depuis le réseau `192.168.56.0/24`. Si `HAPROXY_STATS_PASSWORD` est absent, HAProxy refuse de démarrer (HAProxy 2.4 minimum : Debian 12, Ubuntu 22.04). Après un changement de mot de passe : `sudo systemctl restart haproxy`.
 
 ## Vérification
 
