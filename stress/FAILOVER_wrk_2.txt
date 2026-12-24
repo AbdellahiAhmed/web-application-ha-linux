@@ -1,0 +1,15 @@
+Running 1m test @ http://192.168.1.118:8080/
+  4 threads and 100 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   722.84ms  414.02ms   2.00s    65.80%
+    Req/Sec    30.07     19.31   120.00     57.70%
+  Latency Distribution
+     50%  711.77ms
+     75%  988.08ms
+     90%    1.26s 
+     99%    1.81s 
+  6684 requests in 1.00m, 6.89MB read
+  Socket errors: connect 0, read 55, write 0, timeout 287
+  Non-2xx or 3xx responses: 42
+Requests/sec:    111.24
+Transfer/sec:    117.34KB
